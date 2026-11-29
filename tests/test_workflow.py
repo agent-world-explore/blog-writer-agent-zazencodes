@@ -36,6 +36,25 @@ class TestJsonParser:
         result = extract_json(text)
         assert result == {"score": 8, "approved": True}
 
+    def test_repair_preserves_double_quoted_string_content(self):
+        text = r'''{"url": "https://example.com/a//b", "text": "it's /* literal */ ,} ,]", "escaped": "quote: \" and slash: \\",} '''
+        assert extract_json(text) == {
+            "url": "https://example.com/a//b",
+            "text": "it's /* literal */ ,} ,]",
+            "escaped": 'quote: " and slash: \\',
+        }
+
+    def test_repair_nested_values_and_comments(self):
+        text = """{
+            // line comment
+            'items': [{'value': 'it\\'s \"quoted\"',}, /* block comment */
+                      [1, 2,],],
+        }"""
+        assert extract_json(text) == {"items": [{"value": "it's \"quoted\""}, [1, 2]]}
+
+    def test_parse_embedded_json(self):
+        assert extract_json('Result: {"items": [1, 2]} done') == {"items": [1, 2]}
+
     def test_safe_parse_with_default(self):
         result = safe_json_parse("not json", default={"fallback": True})
         assert result == {"fallback": True}
