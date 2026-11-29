@@ -55,14 +55,57 @@ def extract_json(text: str) -> Optional[dict]:
 
 def _fix_common_json_errors(text: str) -> str:
     """Fix common JSON mistakes made by LLMs."""
-    # Remove trailing commas before } or ]
-    text = re.sub(r",(\s*[}\]])", r"\1", text)
-    # Replace single quotes with double quotes (carefully)
-    text = re.sub(r"(?<!\\)'", '"', text)
-    # Remove comments
-    text = re.sub(r"//.*?\n", "\n", text)
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
-    return text
+    parts = []
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if char in ("\"", "'"):
+            quote = char
+            parts.append('"')
+            index += 1
+            while index < len(text):
+                char = text[index]
+                if char == "\\" and index + 1 < len(text):
+                    following = text[index + 1]
+                    if quote == "'" and following == "'":
+                        parts.append("'")
+                    else:
+                        parts.append(text[index:index + 2])
+                    index += 2
+                elif char == quote:
+                    parts.append('"')
+                    index += 1
+                    break
+                else:
+                    parts.append('\\"' if quote == "'" and char == '"' else char)
+                    index += 1
+        elif text.startswith("//", index):
+            end = text.find("\n", index + 2)
+            index = len(text) if end == -1 else end
+        elif text.startswith("/*", index):
+            end = text.find("*/", index + 2)
+            if end == -1:
+                parts.append(text[index:])
+                break
+            parts.append(" ")
+            index = end + 2
+        elif char == ",":
+            # Mark commas outside strings; comments may occur before the closer.
+            parts.append(None)
+            index += 1
+        else:
+            parts.append(char)
+            index += 1
+
+    following = ""
+    for index in range(len(parts) - 1, -1, -1):
+        part = parts[index]
+        if part is None:
+            parts[index] = "" if following in ("}", "]") else ","
+            following = ","
+        elif part.strip():
+            following = part.lstrip()[0]
+    return "".join(parts)
 
 
 def safe_json_parse(text: str, default: Any = None) -> Any:

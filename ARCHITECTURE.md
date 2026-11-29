@@ -418,7 +418,7 @@ Several agents (the Planner, Research Planner, Research Synthesizer, Writer's me
 1. **Raw parse** — attempt `json.loads(text)` directly, for the common case where the model actually returned clean JSON.
 2. **Markdown-fence extraction** — regex out a JSON object/array from ```` ```json { ... } ``` ```` code fences or inline `` `{...}` `` backticks, then parse that.
 3. **Bare brace/bracket extraction** — if there's no fence, regex for the first `{...}` or `[...]` block anywhere in the text and try parsing just that.
-4. **Common-error repair** — as a last resort, run `_fix_common_json_errors()` (strips trailing commas before `}`/`]`, converts single quotes to double quotes, strips `//` and `/* */` comments) and attempt to parse the repaired text.
+4. **Common-error repair** — as a last resort, `_fix_common_json_errors()` recognizes quoted strings and escaped characters while removing trailing commas and `//` and `/* */` comments outside strings. It converts single-quoted strings to JSON strings without changing their content, then parses the repaired text. This convenience is not a general JSON5 parser; ambiguous unescaped apostrophes in single-quoted strings cannot be reliably inferred. Repair applies to the whole input, not malformed JSON embedded in prose or fences.
 
 If all four layers fail, `extract_json()` returns `None`. The wrapper `safe_json_parse(text, default=None)` returns that `default` value instead of `None` (or `None` if no default was supplied), guaranteeing callers never have to handle an exception — only a possibly-`None`/possibly-default result.
 
