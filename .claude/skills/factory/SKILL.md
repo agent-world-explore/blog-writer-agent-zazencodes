@@ -77,6 +77,12 @@ keeping the same checks and file contracts. Follow the current session's tool,
 sandbox and approval rules. Run the builder's checks explicitly; the Claude
 Stop hook does not run in Codex.
 
+For UI reviews, use an available browser tool if `agent-browser` is not
+installed. Serve the standalone factory dashboard from the job worktree on the
+reviewer's assigned port when reviewing it. Stop only the server started for
+that review. If a visual change cannot be inspected, record the limitation and
+do not claim it was visually verified.
+
 Every prompt starts with the job's header, built from `job.json`:
 
 ```

@@ -32,6 +32,10 @@ is in the main checkout; your one file goes there.
 
 ## Look at it
 
+This project is primarily a CLI; its factory dashboard is a standalone HTML
+file in `factory/dashboard.html`. Match its existing styles and components for
+dashboard changes. There is no application dev server or shared token system.
+
 If the change shows up on a page, look at it. Start the dev server from
 AGENTS.md in the worktree, in the background, on your port.
 

@@ -30,6 +30,9 @@ is in the main checkout; your one file goes there.
 
 ## Look at it
 
+The main users are operators running the CLI and reviewing generated articles;
+the factory dashboard is a standalone page for operators reviewing jobs.
+
 If the change shows up on a page, use it like a visitor would. Start the dev
 server from AGENTS.md in the worktree, in the background, on your port.
 

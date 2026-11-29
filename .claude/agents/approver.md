@@ -49,6 +49,8 @@ ESCALATE if any of them fails, or if the change:
 - changes deploy, CI or hosting config;
 - migrates a database schema, sends email, writes production data, or adds a
   dependency;
+- changes human approval, publishing destinations or credentials, removes or
+  renames shared BlogState fields, or substantially rewires the workflow;
 - rests on a spec Assumption that is really a product or business decision, such
   as pricing, public copy about the business, or what is free versus paid.
 

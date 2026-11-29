@@ -31,6 +31,9 @@ is in the main checkout; your one file goes there.
 
 ## What to look for
 
+- **Project boundaries**: inspect research URLs and retrieved content, prompts
+  and generated HTML/Markdown, local output paths, and GitHub publishing calls
+  for injection, unintended network access, or credential disclosure.
 - **Access control**: every new or changed endpoint, handler or query checks who
   the caller is and that they own what they touch. Database or storage rules
   that open data to the wrong readers.
