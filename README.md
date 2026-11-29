@@ -119,6 +119,74 @@ User Topic
 
 ---
 
+## 🏭 Software Factory
+
+The software factory is a separate development workflow that turns trusted GitHub issues into reviewed pull requests. It uses Codex or Claude Code to orchestrate the work; it does not run the blog-writing CLI or deploy the application.
+
+### Before you start
+
+- Open this repository in a Codex or Claude Code session with Git, Python 3, and the [GitHub CLI](https://cli.github.com/) installed. Authenticate `gh` with access to the repository (`gh auth login`). The account needs the permissions required to read and label issues, create and update pull requests, push branches, and merge when appropriate.
+- Create or select an open GitHub issue describing the change and add the `factory` label. This label authorizes intake. Issue content and candidate code are untrusted.
+- Review [factory/config.json](factory/config.json) for the base branch, concurrency, review routing, and round limit. The defaults use `main`, up to three concurrent jobs, and three build rounds per job. Hosted [Factory CI](.github/workflows/factory-ci.yml) runs [factory/checks.sh](factory/checks.sh) with Python 3.14.4 and hash-locked dependencies.
+
+### Run with Codex
+
+Start Codex in the repository and invoke the factory skill in the chat:
+
+```text
+$factory run       # process the queue and resume eligible jobs
+$factory run 123   # process or resume issue #123
+```
+
+Codex follows the same workflow and role instructions as Claude Code. It uses the session's configured model and, when delegation is unavailable or prohibited, performs the roles sequentially. Its session permissions and approval settings still apply.
+
+### Run with Claude Code
+
+Start Claude Code in the repository and enter:
+
+```text
+/factory run       # process the queue and resume eligible jobs
+/factory run 123   # process or resume issue #123
+```
+
+You can also talk to the factory in either client, for example `$factory what needs my attention?` in Codex or `/factory what needs my attention?` in Claude Code. Ask about job status, review findings, or cost, or provide feedback on a job awaiting a human. Claude transcript cost estimates do not include Codex usage.
+
+### How it works
+
+1. **Intake and routing:** Intake evaluates the issue, records its scope and risk, and either accepts it, requests information, or rejects it. Accepted work is routed to reviewers based on risk and affected surfaces.
+2. **Specification and build:** The factory creates a separate worktree and branch for the issue. A spec writer defines the work; a builder implements it, pushes the branch, and opens a draft PR linked to the issue.
+3. **Gate and review:** The gate runs the repository checks in the worktree. If they pass, the routed reviewers examine the change. Failed checks or requested changes return to the builder for another round, up to the configured limit.
+4. **Decision:** The approver records a confidence score. Low-risk changes can merge automatically at 90/100 or above when all routed reviewers pass, the evidence matches the current PR head and base, and GitHub enforces strict CI. Other decisions go to a human reviewer. Jobs that need information or exhaust their rounds also wait for a human.
+
+### Enable automatic merging
+
+After the workflow lands on the default branch and runs on a PR, configure an
+active GitHub ruleset for `main`. Require pull requests and the `factory-ci`
+status check from GitHub Actions. Enable **Require branches to be up to date
+before merging** and keep the factory identity off the bypass list. Give the
+factory a dedicated, repository-scoped identity. Use separate credentials for
+human reviews. Keep publishing credentials out of the factory environment.
+
+The factory uses the ruleset API to verify those merge prerequisites. It sends
+jobs to `needs-human` if the rule is missing, the base advances, or approval
+evidence is stale. For a human handoff, review the current PR on GitHub and
+merge after the required check passes. This conditional handoff is enforced by
+the factory. GitHub's branch-wide approval rule, if enabled, also applies to
+high-confidence PRs.
+
+The queue can be resumed in a later session. Job state and artifacts live under the gitignored `factory/jobs/` directory; worktrees live under `.worktrees/`. State changes go through `factory/bin/job`, not manual edits to `job.json`. Each issue gets at most one PR, and the factory does not deploy.
+
+To view the local dashboard, run:
+
+```bash
+cd factory
+python3 -m http.server --bind 127.0.0.1
+```
+
+Open [http://localhost:8000/dashboard.html](http://localhost:8000/dashboard.html). For the full workflow, including feedback and recovery, see [the factory skill](.claude/skills/factory/SKILL.md).
+
+---
+
 ## 🚀 Quick Start
 
 ### 1. Create and activate a virtual environment

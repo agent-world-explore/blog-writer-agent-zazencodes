@@ -2,6 +2,8 @@
   "concurrency": 3,
   "max_rounds": 3,
   "base_branch": "main",
+  "minimum_confidence": 90,
+  "required_check": "factory-ci",
   "merge_method": "merge",
   "labels": {
     "queue": "factory",
@@ -18,8 +20,16 @@
     "security": { "security": "opus" }
   },
   "protected_paths": [
-    "factory/checks.sh",
-    "factory/config.json"
+    "factory/*",
+    ".github/*",
+    ".claude/*",
+    ".agents/*",
+    ".codex/*",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "requirements*.txt",
+    "pytest.ini",
+    "conftest.py"
   ],
   "ports": { "base": 5100, "step": 10 },
   "prices_usd_per_mtok": {

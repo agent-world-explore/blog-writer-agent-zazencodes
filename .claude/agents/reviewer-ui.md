@@ -64,6 +64,8 @@ If the branch has no visual change, write PASS and say so.
 
 ```markdown
 VERDICT: PASS | CHANGES
+COMMIT: <full SHA from the current round checks.md>
+BASE: <full base SHA from checks.md>
 
 ## Summary
 - 3 to 5 short bullets: what happened in this step and why
@@ -75,6 +77,7 @@ VERDICT: PASS | CHANGES
 Non-blocking observations. Optional.
 ```
 
+- Review the immutable commit identified by the current round’s `checks.md`. Confirm the worktree HEAD matches before reporting a verdict.
 - The first line must be exactly `VERDICT: PASS` or `VERDICT: CHANGES`.
 - Use CHANGES only for visible inconsistencies or breakage. Put matters of
   taste under Notes.
